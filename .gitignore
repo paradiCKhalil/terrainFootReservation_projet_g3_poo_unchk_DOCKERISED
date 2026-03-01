@@ -1,0 +1,106 @@
+# Fichiers sensibles - Ne JAMAIS commiter
+.env
+.env.local
+.env*.local
+credentials.json
+secrets.json
+
+# Certificats SSL et clés
+certs/
+ssl/
+*.pem
+*.key
+
+# Cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Environnements virtuels
+venv/
+ENV/
+env/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.project
+.pydevproject
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Fichiers temporaires
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Node (si frontend avec Node)
+node_modules/
+npm-debug.log
+package-lock.json
+yarn.lock
+
+# Base de données
+*.db
+*.sqlite
+*.sqlite3
+mysql_data/
+
+# Uploads - INCLURE les fichiers d'exemple pour le professeur
+# App/front/assets/contents/uploads/images/*
+# App/front/assets/contents/uploads/qrcodes/*
+!App/front/assets/contents/uploads/.gitkeep
+
+# Mais ignorer les uploads temporaires
+App/front/assets/contents/uploads/images/.gitkeep
+App/front/assets/contents/uploads/qrcodes/.gitkeep
+
+# Cache Nginx
+nginx_cache/
+
+# Admin files
+*.sql
+!Database/init.sql
+!Database/senstade_data_complete.sql
+
+# OS
+.DS_Store
+Thumbs.db
+.env.production

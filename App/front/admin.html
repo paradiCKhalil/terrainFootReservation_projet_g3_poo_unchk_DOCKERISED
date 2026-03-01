@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SenStade - Admin Dashboard</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+</head>
+<body class="admin-page">
+    <!-- Navigation -->
+    <nav class="navbar navbar-admin">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <img src="/assets/contents/uploads/logo/logo_complexe_stade_du_senegal_abdoulaye_wade.jpg" alt="SenStade Logo" class="stadium-logo">
+                <h1>SenStade Admin</h1>
+            </div>
+            <div class="navbar-menu">
+                <button class="nav-link active" data-admin-page="overview">Vue d'ensemble</button>
+                <button class="nav-link" data-admin-page="users" data-require-role="ADMIN_FULL">Utilisateurs</button>
+                <button class="nav-link" data-admin-page="terrains" data-require-role="ADMIN_FULL,ADMIN_TERRAINS">Terrains</button>
+                <button class="nav-link" data-admin-page="matchs" data-require-role="ADMIN_FULL">Matchs</button>
+                <button class="nav-link" data-admin-page="reservations" data-require-role="ADMIN_FULL,ADMIN_RESERVATIONS">Réservations <span class="notification-badge hidden" id="badge-reservations">0</span></button>
+                <button class="nav-link" data-admin-page="billets" data-require-role="ADMIN_FULL,ADMIN_BILLETS">Billets <span class="notification-badge hidden" id="badge-billets">0</span></button>
+                <button class="nav-link" data-admin-page="payments" data-require-role="ADMIN_FULL">Paiements</button>
+                <button class="nav-link" data-admin-page="feedbacks" data-require-role="ADMIN_FULL">Feedbacks <span class="notification-badge hidden" id="badge-feedbacks">0</span></button>
+                <button class="nav-link" data-admin-page="reports" data-require-role="ADMIN_FULL">Rapports</button>
+            </div>
+            <div class="navbar-user">
+                <button class="user-menu-btn">
+                    <span id="admin-greeting"><i class="fas fa-user"></i> Admin</span>
+                    <span class="dropdown-arrow">▼</span>
+                </button>
+                <div class="user-menu">
+                    <a href="/app.html" id="back-app-link">← Retour à l'app</a>
+                    <a href="#" id="admin-settings-link">Paramètres</a>
+                    <hr>
+                    <a href="#" id="admin-logout-link">Déconnexion</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Container -->
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-menu">
+                <div class="menu-section">
+                    <h4>Tableau de bord</h4>
+                    <ul>
+                        <li><a href="#" class="sidebar-link active" data-admin-page="overview"><i class="fas fa-chart-line"></i> Vue d'ensemble</a></li>
+                        <li><a href="#" class="sidebar-link" data-admin-page="reports"><i class="fas fa-chart-line"></i> Rapports</a></li>
+                    </ul>
+                </div>
+
+                <div class="menu-section">
+                    <h4>Gestion</h4>
+                    <ul>
+                        <li><a href="#" class="sidebar-link" data-admin-page="users" data-require-role="ADMIN_FULL"><i class="fas fa-users"></i> Utilisateurs</a></li>
+                        <li><a href="#" class="sidebar-link" data-admin-page="terrains" data-require-role="ADMIN_FULL,ADMIN_TERRAINS"><i class="fas fa-futbol"></i> Terrains</a></li>
+                        <li><a href="#" class="sidebar-link" data-admin-page="matchs" data-require-role="ADMIN_FULL"><i class="fas fa-stadium"></i> Matchs</a></li>
+                        <li><a href="#" class="sidebar-link" data-admin-page="reservations" data-require-role="ADMIN_FULL,ADMIN_RESERVATIONS"><i class="fas fa-calendar"></i> Réservations</a></li>
+                        <li><a href="#" class="sidebar-link" data-admin-page="billets" data-require-role="ADMIN_FULL,ADMIN_BILLETS"><i class="fas fa-ticket-alt"></i> Billets</a></li>
+                        <li><a href="#" class="sidebar-link" data-admin-page="payments" data-require-role="ADMIN_FULL"><i class="fas fa-credit-card"></i> Paiements</a></li>
+                    </ul>
+                </div>
+
+                <div class="menu-section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#" class="sidebar-link" data-admin-page="feedbacks"><i class="fas fa-comments"></i> Feedbacks</a></li>
+                        <li><a href="#" class="sidebar-link" data-admin-page="support">🆘 Support</a></li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-content">
+            <!-- Overview Page -->
+            <div id="overview-page" class="admin-page active">
+                <div class="page-header">
+                    <h2>Vue d'ensemble</h2>
+                    <span class="timestamp" id="last-update">Mis à jour: --:--</span>
+                </div>
+
+                <!-- Key Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-users"></i></div>
+                        <h3>Utilisateurs totaux</h3>
+                        <p class="metric-value" id="metric-users">0</p>
+                        <small id="metric-users-change">↑ 0 cette semaine</small>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-calendar"></i></div>
+                        <h3>Réservations</h3>
+                        <p class="metric-value" id="metric-reservations">0</p>
+                        <small id="metric-reservations-active">0 actives</small>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-coins"></i></div>
+                        <h3>Revenus totaux</h3>
+                        <p class="metric-value" id="metric-revenue">0 FCFA</p>
+                        <small id="metric-revenue-period">Ce mois</small>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-check"></i></div>
+                        <h3>Paiements complétés</h3>
+                        <p class="metric-value" id="metric-payments">0</p>
+                        <small id="metric-payments-value">0 FCFA</small>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon">⭐</div>
+                        <h3>Note moyenne</h3>
+                        <p class="metric-value" id="metric-rating">-/5</p>
+                        <small id="metric-feedbacks">0 feedbacks</small>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-ticket-alt"></i></div>
+                        <h3>Billets vendus</h3>
+                        <p class="metric-value" id="metric-tickets">0</p>
+                        <small id="metric-tickets-value">0 FCFA</small>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <div class="chart-container">
+                        <h3>Utilisation des terrains</h3>
+                        <canvas id="reservations-chart" width="400" height="200"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>Revenus par terrain</h3>
+                        <canvas id="revenue-chart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activities -->
+                <div class="recent-activities">
+                    <h3>Activités récentes</h3>
+                    <div class="activity-log" id="activity-log">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Page -->
+            <div id="users-page" class="admin-page">
+                <div class="page-header">
+                    <h2>Gestion des utilisateurs</h2>
+                    <div class="header-actions">
+                        <input type="search" id="users-search" placeholder="Rechercher...">
+                        <button class="btn btn-primary" id="create-admin-btn">+ Nouvel admin</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Email</th>
+                                <th>Utilisateur</th>
+                                <th>Rôle</th>
+                                <th>Actif</th>
+                                <th>Inscription</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="users-pagination">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Terrains Page -->
+            <div id="terrains-page" class="admin-page">
+                <div class="page-header">
+                    <h2>Gestion des terrains</h2>
+                    <div class="header-actions">
+                        <input type="search" id="terrains-search" placeholder="Rechercher...">
+                        <button class="btn btn-primary" id="create-terrain-btn">+ Nouveau terrain</button>
+                    </div>
+                </div>
+
+                <div class="terrains-admin-grid" id="terrains-admin-grid">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Matchs Page -->
+            <div id="matchs-page" class="admin-page">
+                <div class="page-header">
+                    <h2>Gestion des matchs</h2>
+                    <div class="header-actions">
+                        <input type="search" id="matchs-search" placeholder="Rechercher...">
+                        <button class="btn btn-primary" id="create-match-btn">+ Nouveau match</button>
+                    </div>
+                </div>
+
+                <div class="matchs-admin-grid" id="matchs-admin-grid">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Reservations Page -->
+            <div id="reservations-page" class="admin-page">
+                <div class="page-header">
+                    <h2>Gestion des réservations</h2>
+                    <div class="header-actions">
+                        <select id="res-status-filter">
+                            <option value="">Tous les statuts</option>
+                            <option value="en_attente">En attente</option>
+                            <option value="confirmée">Confirmée</option>
+                            <option value="annulée">Annulée</option>
+                            <option value="expirée">Expirée</option>
+                        </select>
+                        <input type="search" id="reservations-search" placeholder="Rechercher...">
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>Terrain</th>
+                                <th>Date début</th>
+                                <th>Date fin</th>
+                                <th>Prix</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reservations-table-body">
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Billets Page -->
+            <div id="billets-page" class="admin-page">
+                <div class="page-header">
+                    <h2>Gestion des billets</h2>
+                    <div class="header-actions">
+                        <input type="search" id="billets-search" placeholder="Rechercher...">
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Numéro</th>
+                                <th>Utilisateur</th>
+                                <th>Prix</th>
+                                <th>Statut</th>
+                                <th>Date d'achat</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="billets-table-body">
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Payments Page -->
+            <div id="payments-page" class="admin-page">
+                <div class="page-header">
+                    <div class="header-title">
+                        <h2><i class="fas fa-credit-card"></i> Gestion des paiements</h2>
+                        <p class="header-subtitle">Suivi et gestion de tous les paiements</p>
+                    </div>
+                    <div class="header-actions">
+                        <input type="text" id="payment-search" placeholder="<i class=\"fas fa-search\"></i> Rechercher par référence ou utilisateur..." class="search-input">
+                        <select id="payment-method-filter" class="filter-select">
+                            <option value="">Toutes les méthodes</option>
+                            <option value="wave">Wave</option>
+                            <option value="orange_money">Orange Money</option>
+                            <option value="carte">Carte</option>
+                        </select>
+                        <select id="payment-status-filter" class="filter-select">
+                            <option value="">Tous les statuts</option>
+                            <option value="en_attente">En attente</option>
+                            <option value="complete">Complété</option>
+                            <option value="echoue">Échoué</option>
+                            <option value="remboursee">Remboursée</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="payments-dashboard">
+                    <div class="stat-card payment-stat">
+                        <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-label">Total complété</div>
+                            <div class="stat-value" id="completed-total">0 FCFA</div>
+                            <div class="stat-subtext">Paiements validés</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card payment-stat pending">
+                        <div class="stat-icon"><i class="fas fa-hourglass"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-label">En attente</div>
+                            <div class="stat-value" id="pending-total">0 FCFA</div>
+                            <div class="stat-subtext">À confirmer</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card payment-stat count">
+                        <div class="stat-icon"><i class="fas fa-chart-bar"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-label">Total paiements</div>
+                            <div class="stat-value" id="total-payments">0</div>
+                            <div class="stat-subtext">Transactions</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="payments-table-wrapper">
+                    <table class="payments-admin-table">
+                        <thead>
+                            <tr>
+                                <th>Référence</th>
+                                <th>Utilisateur</th>
+                                <th>Montant</th>
+                                <th>Méthode</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payments-table-body">
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Feedbacks Page -->
+            <div id="feedbacks-page" class="admin-page">
+                <div class="page-header">
+                    <h2>Gestion des feedbacks</h2>
+                    <div class="header-actions">
+                        <select id="feedback-status-filter">
+                            <option value="">Tous les statuts</option>
+                            <option value="non_lu">Non lu</option>
+                            <option value="lu">Lu</option>
+                            <option value="traité">Traité</option>
+                        </select>
+                        <select id="feedback-category-filter">
+                            <option value="">Toutes les catégories</option>
+                            <option value="terrain">Terrain</option>
+                            <option value="service">Service</option>
+                            <option value="paiement">Paiement</option>
+                            <option value="general">Général</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="feedbacks-list" id="feedbacks-admin-list">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reports-page" class="admin-page">
+                <div class="page-header">
+                    <h2>Rapports</h2>
+                    <div class="header-actions">
+                        <select id="report-period">
+                            <option value="week">Cette semaine</option>
+                            <option value="month">Ce mois</option>
+                            <option value="quarter">Ce trimestre</option>
+                            <option value="year">Cette année</option>
+                        </select>
+                        <button class="btn btn-secondary" id="export-report-btn"><i class="fas fa-download"></i> Exporter</button>
+                    </div>
+                </div>
+
+                <div class="reports-container">
+                    <div class="report-section">
+                        <h3>Résumé des revenus</h3>
+                        <div class="report-content" id="revenue-report">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="report-section">
+                        <h3>Utilisation des terrains</h3>
+                        <div class="report-content" id="terrain-usage-report">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="report-section">
+                        <h3>Statistiques utilisateurs</h3>
+                        <div class="report-content" id="user-stats-report">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Admin User Modal -->
+    <div id="admin-user-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <form id="admin-user-form" class="form-section">
+                <h2>Créer un administrateur</h2>
+
+                <div class="form-group">
+                    <label for="admin-email">Email</label>
+                    <input type="email" id="admin-email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-username">Nom d'utilisateur</label>
+                    <input type="text" id="admin-username" name="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-role">Rôle</label>
+                    <select id="admin-role" name="role" required>
+                        <option value="ADMIN_FULL">Admin complet</option>
+                        <option value="ADMIN_BILLETS">Admin Billets</option>
+                        <option value="ADMIN_TERRAINS">Admin Terrains</option>
+                        <option value="ADMIN_RESERVATIONS">Admin Réservations</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Créer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Terrain Modal -->
+    <div id="admin-terrain-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <form id="admin-terrain-form" class="form-section">
+                <h2>Nouveau terrain</h2>
+
+                <div class="form-group">
+                    <label for="admin-terrain-name">Nom</label>
+                    <input type="text" id="admin-terrain-name" name="nom" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-terrain-description">Description</label>
+                    <textarea id="admin-terrain-description" name="description" rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="admin-terrain-capacity">Capacité</label>
+                        <input type="number" id="admin-terrain-capacity" name="capacite" value="22">
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-terrain-price">Prix/heure (FCFA)</label>
+                        <input type="number" id="admin-terrain-price" name="prix_par_heure" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-terrain-location">Localisation</label>
+                    <input type="text" id="admin-terrain-location" name="localisation" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-terrain-surface">Type de surface</label>
+                    <select id="admin-terrain-surface" name="type_surface">
+                        <option value="herbe">Herbe naturelle</option>
+                        <option value="gazon-synthetique">Gazon synthétique</option>
+                        <option value="beton">Béton</option>
+                        <option value="sable">Sable</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-terrain-image">Image du terrain</label>
+                    <input type="file" id="admin-terrain-image" name="image" accept="image/*">
+                    <small>Formats acceptés: JPG, PNG, GIF (Max 5MB)</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Créer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Details Modal -->
+    <div id="payment-details-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <div class="form-section">
+                <h2>Détails du Paiement</h2>
+                
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <label>Référence Transaction</label>
+                        <p id="payment-detail-reference">N/A</p>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <label>Utilisateur</label>
+                        <p id="payment-detail-user">N/A</p>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <label>Montant</label>
+                        <p id="payment-detail-amount">N/A</p>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <label>Méthode</label>
+                        <p id="payment-detail-method">N/A</p>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <label>Statut</label>
+                        <p id="payment-detail-status">N/A</p>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <label>Date Transaction</label>
+                        <p id="payment-detail-date">N/A</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Reply Modal -->
+    <div id="feedback-reply-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <form id="feedback-reply-form" class="form-section">
+                <h2>Répondre au feedback</h2>
+
+                <div class="form-group">
+                    <label>Feedback utilisateur</label>
+                    <div class="feedback-display" id="feedback-display"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="feedback-reply-text">Votre réponse</label>
+                    <textarea id="feedback-reply-text" name="reponse" rows="4" required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Envoyer la réponse</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notification-toast" class="notification-toast hidden">
+        <span class="notification-message"></span>
+        <button class="notification-close">&times;</button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/admin.js"></script>
+</body>
+</html>

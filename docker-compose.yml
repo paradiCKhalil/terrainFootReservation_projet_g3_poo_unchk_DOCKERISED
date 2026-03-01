@@ -1,0 +1,103 @@
+services:
+  # Service Base de Données MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: senstade_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_secure_password}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ALLOW_EMPTY_PASSWORD: 'no'
+      MYSQL_ROOT_HOST: '%'
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./Database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - senstade_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${DB_USER}", "-p${DB_PASSWORD}"]
+      timeout: 20s
+      retries: 10
+      interval: 10s
+    restart: unless-stopped
+    user: root
+    cap_add:
+      - ALL
+
+  # Service Application FastAPI
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: senstade_app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - SECRET_KEY=${SECRET_KEY}
+      - DEBUG=${DEBUG:-false}
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - /app/__pycache__
+    networks:
+      - senstade_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      timeout: 10s
+      retries: 5
+      interval: 30s
+    security_opt:
+      - no-new-privileges:true
+
+  # Service Reverse Proxy HTTPS (Nginx)
+  nginx:
+    image: nginx:alpine
+    container_name: senstade_nginx
+    depends_on:
+      - app
+    environment:
+      - DOMAIN=localhost
+    ports:
+      - "2026:443"
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+      - ./App/front:/app/front:ro
+    tmpfs:
+      - /var/cache/nginx
+    networks:
+      - senstade_network
+    restart: unless-stopped
+    user: root
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+
+# Volumes
+volumes:
+  mysql_data:
+    driver: local
+  nginx_cache:
+    driver: local
+
+# Réseau
+networks:
+  senstade_network:
+    driver: bridge

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SenStade - Plateforme de Réservation</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <!-- Logo/Header -->
+            <div class="auth-header">
+                <img src="/assets/contents/uploads/logo/logo_complexe_stade_du_senegal_abdoulaye_wade.jpg" alt="SenStade Logo" class="stadium-logo">
+                <h1>SenStade</h1>
+                <p>Réservez vos terrains de football préférés</p>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="login">Connexion</button>
+                <button class="tab-btn" data-tab="signup">Inscription</button>
+            </div>
+
+            <!-- Login Tab -->
+            <div id="login-tab" class="tab-content active">
+                <form id="login-form" class="auth-form">
+                    <div class="form-group">
+                        <label for="login-email">Email ou Nom d'utilisateur</label>
+                        <input 
+                            type="text" 
+                            id="login-email" 
+                            name="email" 
+                            placeholder="votre@email.com ou nomutilisateur"
+                            required
+                        >
+                        <span class="error-msg" id="login-email-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password">Mot de passe</label>
+                        <div class="password-input-wrapper">
+                            <input 
+                                type="password" 
+                                id="login-password" 
+                                name="password" 
+                                placeholder="••••••••"
+                                required
+                            >
+                            <button type="button" class="toggle-password" data-target="login-password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <span class="error-msg" id="login-password-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="remember-me" name="remember">
+                            <span>Se souvenir de moi</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span class="btn-text">Se connecter</span>
+                        <span class="btn-loader hidden"><i class="fas fa-spinner fa-spin"></i></span>
+                    </button>
+
+                    <div class="form-group">
+                        <a href="#" class="forgot-password">Mot de passe oublié?</a>
+                    </div>
+
+                    <span class="error-msg" id="login-error"></span>
+                    <span class="success-msg" id="login-success"></span>
+                </form>
+            </div>
+
+            <!-- Signup Tab -->
+            <div id="signup-tab" class="tab-content">
+                <form id="signup-form" class="auth-form">
+                    <!-- ===== CONNEXION ===== -->
+                    <div class="form-section">
+                        <h3>Créer un compte</h3>
+                        <div class="section-divider"></div>
+                    </div>
+
+                    <div class="form-section-title">Connexion</div>
+                    <div class="form-grid-2">
+                        <!-- Email Address (login) -->
+                        <div class="form-group full-width">
+                            <label for="signup-email">Votre adresse email (connexion) *</label>
+                            <input 
+                                type="email" 
+                                id="signup-email" 
+                                name="email" 
+                                placeholder="votre@email.com"
+                                required
+                            >
+                            <span class="error-msg" id="signup-email-error"></span>
+                        </div>
+
+                        <!-- Confirm Email -->
+                        <div class="form-group full-width">
+                            <label for="signup-email-confirm">Veuillez confirmer votre adresse email *</label>
+                            <input 
+                                type="email" 
+                                id="signup-email-confirm" 
+                                name="email_confirm" 
+                                placeholder="votre@email.com"
+                                required
+                            >
+                            <span class="error-msg" id="signup-email-confirm-error"></span>
+                        </div>
+                    </div>
+
+                    <!-- ===== MOT DE PASSE ===== -->
+                    <div class="form-section-title">Mot de passe</div>
+                    <div class="form-info">
+                        Votre mot de passe doit contenir au minimum 8 caractères dont au moins 1 chiffre, 1 lettre majuscule et 1 lettre minuscule.
+                    </div>
+
+                    <div class="form-grid-2">
+                        <!-- Mot de passe -->
+                        <div class="form-group full-width">
+                            <label for="signup-password">Votre mot de passe *</label>
+                            <div class="password-input-wrapper">
+                                <input 
+                                    type="password" 
+                                    id="signup-password" 
+                                    name="password" 
+                                    placeholder="••••••••"
+                                    required
+                                >
+                                <button type="button" class="toggle-password" data-target="signup-password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <span class="error-msg" id="signup-password-error"></span>
+                        </div>
+
+                        <!-- Confirmation Mot de passe -->
+                        <div class="form-group full-width">
+                            <label for="signup-password-confirm">Confirmez votre mot de passe *</label>
+                            <div class="password-input-wrapper">
+                                <input 
+                                    type="password" 
+                                    id="signup-password-confirm" 
+                                    name="password_confirm" 
+                                    placeholder="••••••••"
+                                    required
+                                >
+                                <button type="button" class="toggle-password" data-target="signup-password-confirm">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <span class="error-msg" id="signup-password-confirm-error"></span>
+                        </div>
+                    </div>
+
+                    <!-- ===== DÉTAILS PERSONNELS ===== -->
+                    <div class="form-section-title">Détails personnels</div>
+
+                    <div class="form-grid-2">
+                        <!-- Title (Mme/M) -->
+                        <div class="form-group">
+                            <label>Civilité *</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="title" value="Mme" required>
+                                    <span>Mme</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="title" value="M" required>
+                                    <span>M</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- First name -->
+                        <div class="form-group">
+                            <label for="signup-first-name">Prénom *</label>
+                            <input 
+                                type="text" 
+                                id="signup-first-name" 
+                                name="first_name" 
+                                placeholder="Jean"
+                                required
+                            >
+                            <span class="error-msg" id="signup-first-name-error"></span>
+                        </div>
+
+                        <!-- Last name -->
+                        <div class="form-group">
+                            <label for="signup-last-name">Nom *</label>
+                            <input 
+                                type="text" 
+                                id="signup-last-name" 
+                                name="last_name" 
+                                placeholder="Dupont"
+                                required
+                            >
+                            <span class="error-msg" id="signup-last-name-error"></span>
+                        </div>
+
+                        <!-- Username -->
+                        <div class="form-group">
+                            <label for="signup-username">Nom d'utilisateur *</label>
+                            <input 
+                                type="text" 
+                                id="signup-username" 
+                                name="username" 
+                                placeholder="jeandupont"
+                                required
+                            >
+                            <span class="error-msg" id="signup-username-error"></span>
+                        </div>
+                    </div>
+
+                    <!-- Date of birth -->
+                    <div class="form-group">
+                        <label>Date de naissance</label>
+                        <div class="date-input-group">
+                            <select name="birth_day" id="birth-day">
+                                <option value="">jour</option>
+                                <option value="01">1</option>
+                                <option value="02">2</option>
+                                <option value="03">3</option>
+                                <option value="04">4</option>
+                                <option value="05">5</option>
+                            </select>
+                            <select name="birth_month" id="birth-month">
+                                <option value="">mois</option>
+                                <option value="01">Janvier</option>
+                                <option value="02">Février</option>
+                                <option value="03">Mars</option>
+                                <option value="04">Avril</option>
+                                <option value="05">Mai</option>
+                            </select>
+                            <select name="birth_year" id="birth-year">
+                                <option value="">année</option>
+                                <option value="1995">1995</option>
+                                <option value="1996">1996</option>
+                                <option value="1997">1997</option>
+                                <option value="1998">1998</option>
+                                <option value="1999">1999</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- ===== ADRESSE PRINCIPALE ===== -->
+                    <div class="form-section-title">Adresse principale</div>
+
+                    <div class="form-grid-2">
+                        <!-- Address -->
+                        <div class="form-group full-width">
+                            <label for="signup-address">Adresse (max 38 car) *</label>
+                            <input 
+                                type="text" 
+                                id="signup-address" 
+                                name="address" 
+                                placeholder="Rue/Avenue"
+                                maxlength="38"
+                                required
+                            >
+                        </div>
+
+                        <!-- Address 2 -->
+                        <div class="form-group full-width">
+                            <input 
+                                type="text" 
+                                id="signup-address2" 
+                                name="address2" 
+                                placeholder="Appartement, suite, etc."
+                                maxlength="38"
+                            >
+                        </div>
+
+                        <!-- Post code -->
+                        <div class="form-group">
+                            <label for="signup-postcode">Code postal *</label>
+                            <input 
+                                type="text" 
+                                id="signup-postcode" 
+                                name="postcode" 
+                                placeholder="12345"
+                                required
+                            >
+                        </div>
+
+                        <!-- Town/City -->
+                        <div class="form-group">
+                            <label for="signup-town">Ville (max 38 car) *</label>
+                            <input 
+                                type="text" 
+                                id="signup-town" 
+                                name="town" 
+                                placeholder="Dakar"
+                                maxlength="38"
+                                required
+                            >
+                        </div>
+
+                        <!-- Country -->
+                        <div class="form-group">
+                            <label for="signup-country">Pays *</label>
+                            <select id="signup-country" name="country" required>
+                                <option value="">Sélectionner un pays</option>
+                                <option value="Senegal">Sénégal</option>
+                                <option value="Mali">Mali</option>
+                                <option value="Ivory Coast">Côte d'Ivoire</option>
+                                <option value="France">France</option>
+                            </select>
+                        </div>
+
+                        <!-- Mobile number -->
+                        <div class="form-group">
+                            <label for="signup-phone">Téléphone mobile *</label>
+                            <input 
+                                type="tel" 
+                                id="signup-phone" 
+                                name="phone" 
+                                placeholder="+221 77 XXX XX XX"
+                                required
+                            >
+                            <span class="error-msg" id="signup-phone-error"></span>
+                        </div>
+                    </div>
+
+                    <!-- ===== AUTORISATION ===== -->
+                    <div class="form-section-title">Authorisation</div>
+
+                    <!-- Email notifications -->
+                    <div class="form-group">
+                        <label>Je souhaite recevoir par email les dernières actualités et événements du stade, alertes de vente de billets, nouveaux produits, etc. *</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="email_newsletter" value="accept" required>
+                                <span>J'accepte</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="email_newsletter" value="refuse" required>
+                                <span>Je refuse</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- SMS notifications -->
+                    <div class="form-group">
+                        <label>Je souhaite recevoir par SMS des offres exclusives *</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="sms_newsletter" value="accept" required>
+                                <span>J'accepte</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="sms_newsletter" value="refuse" required>
+                                <span>Je refuse</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Data privacy -->
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="terms" name="terms" required>
+                            <span>J'ai lu et j'accepte la <strong>politique de confidentialité</strong>.</span>
+                        </label>
+                        <span class="error-msg" id="terms-error"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="form-actions">
+                        <button type="reset" class="btn btn-secondary">Annuler</button>
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-text">Créer un compte</span>
+                            <span class="btn-loader hidden"><i class="fas fa-spinner fa-spin"></i></span>
+                        </button>
+                    </div>
+
+                    <span class="error-msg" id="signup-error"></span>
+                    <span class="success-msg" id="signup-success"></span>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="auth-footer">
+                <p>© 2026 SenStade - Tous droits réservés</p>
+            </div>
+        </div>
+
+        <!-- Background decoration -->
+        <div class="auth-decoration">
+            <div class="decoration-element"></div>
+            <div class="decoration-element"></div>
+            <div class="decoration-element"></div>
+        </div>
+    </div>
+
+    <!-- Forgotten Password Modal -->
+    <div id="forgot-password-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Réinitialiser votre mot de passe</h2>
+                <button class="modal-close" type="button">&times;</button>
+            </div>
+            
+            <!-- Step 1: Request Reset -->
+            <div id="forgot-step-1" class="modal-body">
+                <p class="modal-text">Entrez votre email ou nom d'utilisateur pour recevoir un lien de réinitialisation.</p>
+                <form id="forgot-form">
+                    <div class="form-group">
+                        <label for="forgot-email">Email ou Nom d'utilisateur</label>
+                        <input 
+                            type="text" 
+                            id="forgot-email" 
+                            name="email" 
+                            placeholder="votre@email.com ou nomutilisateur"
+                            required
+                        >
+                        <span class="error-msg" id="forgot-email-error"></span>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span class="btn-text">Envoyer le lien</span>
+                        <span class=\"btn-loader hidden\"><i class=\"fas fa-spinner fa-spin\"></i></span>
+                    </button>
+                    
+                    <span class="error-msg" id="forgot-error"></span>
+                </form>
+            </div>
+            
+            <!-- Step 2: Wait for Email -->
+            <div id="forgot-step-2" class="modal-body hidden">
+                <div class="success-box">
+                    <div class="success-icon">✓</div>
+                    <h3>Email envoyé!</h3>
+                    <p>Un lien de réinitialisation a été envoyé à votre adresse email.</p>
+                    <p class="small-text">Le lien reste valide pendant 24 heures.</p>
+                </div>
+            </div>
+            
+            <!-- Step 3: Reset Password -->
+            <div id="forgot-step-3" class="modal-body hidden">
+                <p class="modal-text">Entrez votre nouveau mot de passe.</p>
+                <form id="reset-form">
+                    <input type="hidden" id="reset-token" name="token">
+                    
+                    <div class="form-group">
+                        <label for="new-password">Nouveau mot de passe</label>
+                        <div class="password-input-wrapper">
+                            <input 
+                                type="password" 
+                                id="new-password" 
+                                name="password" 
+                                placeholder="••••••••"
+                                required
+                            >
+                            <button type="button" class="toggle-password" data-target="new-password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <span class="error-msg" id="new-password-error"></span>
+                        <div class="password-requirements">
+                            <p>Le mot de passe doit contenir:</p>
+                            <ul>
+                                <li id="req-length">Au moins 8 caractères</li>
+                                <li id="req-uppercase">Au moins une majuscule</li>
+                                <li id="req-lowercase">Au moins une minuscule</li>
+                                <li id="req-number">Au moins un chiffre</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="new-password-confirm">Confirmer le mot de passe</label>
+                        <div class="password-input-wrapper">
+                            <input 
+                                type="password" 
+                                id="new-password-confirm" 
+                                name="password_confirm" 
+                                placeholder="••••••••"
+                                required
+                            >
+                            <button type="button" class="toggle-password" data-target="new-password-confirm">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <span class="error-msg" id="new-password-confirm-error"></span>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span class="btn-text">Réinitialiser le mot de passe</span>
+                            <span class="btn-loader hidden"><i class="fas fa-spinner fa-spin"></i></span>
+                    <span class="error-msg" id="reset-error"></span>
+                </form>
+            </div>
+            
+            <!-- Step 4: Success -->
+            <div id="forgot-step-4" class="modal-body hidden">
+                <div class="success-box">
+                    <div class="success-icon">✓</div>
+                    <h3>Mot de passe réinitialisé!</h3>
+                    <p>Votre mot de passe a été modifié avec succès.</p>
+                    <p>Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.</p>
+                    <button type="button" class="btn btn-primary btn-block" id="back-to-login">
+                        Retour à la connexion
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notification-toast" class="notification-toast hidden">
+        <div class="notification-message"></div>
+    </div>
+
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/auth.js"></script>
+</body>
+</html>

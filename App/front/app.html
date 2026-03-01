@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SenStade - Application</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="app-page">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <img src="/assets/contents/uploads/logo/logo_complexe_stade_du_senegal_abdoulaye_wade.jpg" alt="SenStade Logo" class="stadium-logo">
+                <h1>SenStade</h1>
+            </div>
+            <div class="navbar-menu">
+                <button class="nav-link active" data-page="dashboard">Dashboard</button>
+                <button class="nav-link" data-page="terrains">Terrains</button>
+                <button class="nav-link" data-page="reservations">
+                    Mes réservations 
+                    <span class="notification-badge hidden" id="badge-user-reservations">0</span>
+                </button>
+                <button class="nav-link" data-page="payments">Paiements</button>
+                <button class="nav-link" data-page="tickets">
+                    Mes billets 
+                    <span class="notification-badge hidden" id="badge-user-tickets">0</span>
+                </button>
+                <button class="nav-link" data-page="teams">Mes équipes</button>
+                <button class="nav-link" data-page="feedback">
+                    Feedback 
+                    <span class="notification-badge hidden" id="badge-user-feedback">0</span>
+                </button>
+            </div>
+            <div class="navbar-user">
+                <button class="user-menu-btn">
+                    <span id="user-greeting"><i class="fas fa-user"></i> Utilisateur</span>
+                    <span class="dropdown-arrow">▼</span>
+                </button>
+                <div class="user-menu">
+                    <a href="javascript:void(0)" id="profile-link" onclick="openProfileModal(); return false;">Mon profil</a>
+                    <a href="#" id="settings-link">Paramètres</a>
+                    <a href="#" id="admin-link" class="admin-link hidden">Admin Dashboard</a>
+                    <hr>
+                    <a href="#" id="logout-link">Déconnexion</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="app-container">
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page active">
+            <div class="page-header">
+                <h2>Dashboard</h2>
+                <p id="welcome-message">Bienvenue!</p>
+            </div>
+
+            <!-- Hero Slider Section -->
+            <div class="hero-slider-container">
+                <div class="hero-slider">
+                    <div class="slider-wrapper" id="slider-wrapper">
+                        <!-- Slides will be loaded dynamically -->
+                    </div>
+                    
+                    <!-- Slider Controls -->
+                    <button class="slider-control prev" id="slider-prev">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="slider-control next" id="slider-next">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    
+                    <!-- Slider Indicators -->
+                    <div class="slider-indicators" id="slider-indicators">
+                        <!-- Dots will be added dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Statistics Cards -->
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-calendar"></i></div>
+                    <div class="stat-content">
+                        <h3>Réservations</h3>
+                        <p class="stat-number" id="stat-reservations">0</p>
+                        <small>Réservations actives</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-ticket"></i></div>
+                    <div class="stat-content">
+                        <h3>Billets</h3>
+                        <p class="stat-number" id="stat-tickets">0</p>
+                        <small>Billets disponibles</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                    <div class="stat-content">
+                        <h3>Dépenses</h3>
+                        <p class="stat-number" id="stat-spending">0 FCFA</p>
+                        <small>Total dépensé</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-futbol"></i></div>
+                    <div class="stat-content">
+                        <h3>Équipes</h3>
+                        <p class="stat-number" id="stat-teams">0</p>
+                        <small>Équipes gérées</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="dashboard-section">
+                <h3>Activité récente</h3>
+                <div class="activity-list" id="activity-list">
+                    <p class="empty-state">Aucune activité pour le moment</p>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="dashboard-section">
+                <h3>Actions rapides</h3>
+                <div class="quick-actions">
+                    <button class="btn btn-primary" id="reserve-btn">
+                        <i class="fas fa-calendar-plus"></i> Nouvelle réservation
+                    </button>
+                    <button class="btn btn-secondary" id="buy-ticket-btn">
+                        <i class="fas fa-ticket-alt"></i> Acheter un billet
+                    </button>
+                    <button class="btn btn-secondary" id="create-team-btn">
+                        <i class="fas fa-futbol"></i> Créer une équipe
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Terrains Page -->
+        <div id="terrains-page" class="page">
+            <div class="page-header">
+                <h2>Terrains disponibles</h2>
+                <input type="search" id="terrain-search" placeholder="Rechercher un terrain...">
+            </div>
+
+            <div class="terrains-grid" id="terrains-grid">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+
+        <!-- Reservations Page -->
+        <div id="reservations-page" class="page">
+            <div class="page-header">
+                <h2>Mes réservations</h2>
+                <select id="reservation-filter">
+                    <option value="">Tous les statuts</option>
+                    <option value="en_attente">En attente</option>
+                    <option value="confirmée">Confirmée</option>
+                    <option value="annulée">Annulée</option>
+                    <option value="expirée">Expirée</option>
+                </select>
+            </div>
+
+            <div class="reservations-list" id="reservations-list">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+
+        <!-- Payments Page -->
+        <div id="payments-page" class="page">
+            <div class="page-header">
+                <div class="header-title">
+                    <h2><i class="fas fa-credit-card"></i> Mes paiements</h2>
+                    <p class="header-subtitle">Historique de vos transactions</p>
+                </div>
+                <select id="payment-filter" class="filter-select">
+                    <option value="">Tous les statuts</option>
+                    <option value="complete">Completé <i class="fas fa-check"></i></option>
+                    <option value="en_attente">En attente <i class="fas fa-hourglass"></i></option>
+                    <option value="echoue">Échoué <i class="fas fa-times"></i></option>
+                    <option value="remboursee">Remboursé <i class="fas fa-redo"></i></option>
+                </select>
+            </div>
+
+            <div class="payments-dashboard">
+                <div class="stat-card payment-stat-user">
+                    <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">Total dépensé</div>
+                        <div class="stat-value" id="total-spent">0 FCFA</div>
+                        <div class="stat-subtext">Paiements complétés</div>
+                    </div>
+                </div>
+
+                <div class="stat-card payment-stat-user pending">
+                    <div class="stat-icon"><i class="fas fa-hourglass"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">En attente</div>
+                        <div class="stat-value" id="pending-count">0</div>
+                        <div class="stat-subtext">Transactions</div>
+                    </div>
+                </div>
+
+                <div class="stat-card payment-stat-user">
+                    <div class="stat-icon"><i class="fas fa-chart-bar"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">Total paiements</div>
+                        <div class="stat-value" id="total-count">0</div>
+                        <div class="stat-subtext">Historique</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="payments-container">
+                <div class="payments-list" id="payments-list">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tickets Page -->
+        <div id="tickets-page" class="page">
+            <div class="page-header">
+                <h2>Mes billets</h2>
+            </div>
+
+            <div class="tickets-grid" id="tickets-grid">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+
+        <!-- Teams Page -->
+        <div id="teams-page" class="page">
+            <div class="page-header">
+                <h2>Mes équipes</h2>
+                <button class="btn btn-primary" id="new-team-btn">+ Nouvelle équipe</button>
+            </div>
+
+            <div class="teams-list" id="teams-list">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+
+        <!-- Feedback Page -->
+        <div id="feedback-page" class="page">
+            <div class="page-header">
+                <h2>Envoyer un feedback</h2>
+            </div>
+
+            <div class="feedback-container">
+                <form id="feedback-form" class="form-section">
+                    <h3>Votre avis nous intéresse</h3>
+
+                    <div class="form-group">
+                        <label for="feedback-category">Catégorie</label>
+                        <select id="feedback-category" name="category" required>
+                            <option value="">Sélectionner une catégorie</option>
+                            <option value="terrain">Qualité du terrain</option>
+                            <option value="service">Qualité du service</option>
+                            <option value="paiement">Problème de paiement</option>
+                            <option value="general">Feedback général</option>
+                            <option value="autre">Autre</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="feedback-title">Titre</label>
+                        <input 
+                            type="text" 
+                            id="feedback-title" 
+                            name="titre" 
+                            placeholder="Résumé de votre feedback"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="feedback-content">Votre feedback</label>
+                        <textarea 
+                            id="feedback-content" 
+                            name="contenu" 
+                            rows="5"
+                            placeholder="Décrivez votre expérience..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="feedback-rating">Note</label>
+                        <div class="star-rating" id="star-rating">
+                            <input type="radio" id="star-5" name="note" value="5">
+                            <label for="star-5" title="Excellent">⭐</label>
+                            <input type="radio" id="star-4" name="note" value="4">
+                            <label for="star-4" title="Bon">⭐</label>
+                            <input type="radio" id="star-3" name="note" value="3">
+                            <label for="star-3" title="Moyen">⭐</label>
+                            <input type="radio" id="star-2" name="note" value="2">
+                            <label for="star-2" title="Mauvais">⭐</label>
+                            <input type="radio" id="star-1" name="note" value="1">
+                            <label for="star-1" title="Très mauvais">⭐</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Envoyer le feedback</button>
+                </form>
+
+                <!-- Recent Feedbacks -->
+                <div class="feedback-list">
+                    <h3>Feedbacks récents</h3>
+                    <div id="feedbacks-list">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="modal hidden">
+        <div class="modal-content large">
+            <button class="modal-close">&times;</button>
+            <div class="profile-container">
+                <h2>Mon Profil</h2>
+
+                <!-- Profile Tabs -->
+                <div class="profile-tabs">
+                    <button class="profile-tab active" data-tab="view">Voir mon profil</button>
+                    <button class="profile-tab" data-tab="edit">Modifier mes infos</button>
+                    <button class="profile-tab" data-tab="password">Changer le mot de passe</button>
+                </div>
+
+                <!-- View Profile Tab -->
+                <div id="profile-view-tab" class="profile-tab-content active">
+                    <div class="profile-info">
+                        <div class="info-group">
+                            <label>Prénom</label>
+                            <p id="profile-firstname">-</p>
+                        </div>
+                        <div class="info-group">
+                            <label>Nom</label>
+                            <p id="profile-lastname">-</p>
+                        </div>
+                        <div class="info-group">
+                            <label>Nom d'utilisateur</label>
+                            <p id="profile-username">-</p>
+                        </div>
+                        <div class="info-group">
+                            <label>Email</label>
+                            <p id="profile-email">-</p>
+                        </div>
+                        <div class="info-group">
+                            <label>Téléphone</label>
+                            <p id="profile-phone">-</p>
+                        </div>
+                        <div class="info-group">
+                            <label>Rôle</label>
+                            <p id="profile-role">-</p>
+                        </div>
+                        <div class="info-group">
+                            <label>Inscription</label>
+                            <p id="profile-joined">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Profile Tab -->
+                <div id="profile-edit-tab" class="profile-tab-content">
+                    <form id="profile-edit-form" class="form-section">
+                        <h3>Informations personnelles</h3>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="edit-firstname">Prénom</label>
+                                <input type="text" id="edit-firstname" name="first_name" placeholder="Votre prénom">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-lastname">Nom</label>
+                                <input type="text" id="edit-lastname" name="last_name" placeholder="Votre nom">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Mettre à jour le profil</button>
+                    </form>
+
+                    <form id="profile-email-form" class="form-section">
+                        <h3>Modifier l'email</h3>
+
+                        <div class="form-group">
+                            <label for="edit-email">Nouvel email</label>
+                            <input type="email" id="edit-email" name="new_email" placeholder="Votre nouvel email" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edit-email-password">Mot de passe (confirmation)</label>
+                            <input type="password" id="edit-email-password" name="password" placeholder="Confirmez votre mot de passe" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Changer l'email</button>
+                    </form>
+
+                    <form id="profile-phone-form" class="form-section">
+                        <h3>Modifier le téléphone</h3>
+
+                        <div class="form-group">
+                            <label for="edit-phone">Nouveau téléphone</label>
+                            <input type="tel" id="edit-phone" name="new_phone" placeholder="+221779876543" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edit-phone-password">Mot de passe (confirmation)</label>
+                            <input type="password" id="edit-phone-password" name="password" placeholder="Confirmez votre mot de passe" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Changer le téléphone</button>
+                    </form>
+                </div>
+
+                <!-- Password Tab -->
+                <div id="profile-password-tab" class="profile-tab-content">
+                    <form id="profile-password-form" class="form-section">
+                        <h3>Changer le mot de passe</h3>
+
+                        <div class="form-group">
+                            <label for="current-password">Mot de passe actuel</label>
+                            <input type="password" id="current-password" name="current_password" placeholder="Votre mot de passe actuel" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="new-password">Nouveau mot de passe</label>
+                            <input type="password" id="new-password" name="new_password" placeholder="Votre nouveau mot de passe" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirm-password">Confirmer le mot de passe</label>
+                            <input type="password" id="confirm-password" name="confirm_password" placeholder="Confirmez le mot de passe" required>
+                        </div>
+
+                        <div class="password-requirements">
+                            <p>Le mot de passe doit contenir:</p>
+                            <ul id="password-reqs">
+                                <li>Au moins 12 caractères</li>
+                                <li>Au moins une majuscule</li>
+                                <li>Au moins un chiffre</li>
+                                <li>Au moins un caractère spécial (!@#$%^&*)</li>
+                            </ul>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Mettre à jour le mot de passe</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terrain Detail Modal -->
+    <div id="terrain-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <div id="terrain-detail">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Reservation Modal -->
+    <div id="reservation-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <form id="reservation-form" class="form-section">
+                <h2>Nouvelle réservation</h2>
+                
+                <div class="form-group">
+                    <label for="res-terrain">Terrain</label>
+                    <select id="res-terrain" name="terrain_id" required></select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="res-date-start">Date de début</label>
+                        <input type="datetime-local" id="res-date-start" name="date_debut" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="res-date-end">Date de fin</label>
+                        <input type="datetime-local" id="res-date-end" name="date_fin" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="res-notes">Notes</label>
+                    <textarea id="res-notes" name="notes" rows="3" placeholder="Notes additionnelles..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Prix estimé</label>
+                    <p class="price-estimate" id="price-estimate">-</p>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Réserver</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Team Modal -->
+    <div id="team-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <form id="team-form" class="form-section">
+                <h2>Nouvelle équipe</h2>
+
+                <div class="form-group">
+                    <label for="team-name">Nom de l'équipe</label>
+                    <input type="text" id="team-name" name="nom" placeholder="Nom" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="team-description">Description</label>
+                    <textarea id="team-description" name="description" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="team-members">Nombre de membres</label>
+                    <input type="number" id="team-members" name="nombre_membres" min="1" value="11">
+                </div>
+
+                <div class="form-group">
+                    <label for="team-jersey">Couleur du maillot</label>
+                    <input type="color" id="team-jersey" name="couleur_maillot" value="#FF0000">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Créer l'équipe</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="modal hidden">
+        <div class="modal-content payment-modal-content">
+            <div class="payment-modal-header">
+                <div class="payment-header-content">
+                    <h2><i class="fas fa-credit-card"></i> Effectuer un paiement</h2>
+                    <p class="payment-header-subtitle">Sécurisez votre réservation</p>
+                </div>
+                <button class="modal-close">&times;</button>
+            </div>
+
+            <form id="payment-form" class="payment-form">
+                <!-- Order Summary -->
+                <div class="payment-section">
+                    <h3 class="section-title"><i class="fas fa-list"></i> Résumé de votre réservation</h3>
+                    <div class="order-summary">
+                        <div class="summary-row">
+                            <span class="summary-label">Terrain</span>
+                            <span class="summary-value" id="payment-reservation-info">En attente...</span>
+                        </div>
+                        <div class="summary-divider"></div>
+                        <div class="summary-row total">
+                            <span class="summary-label">Montant total</span>
+                            <span class="summary-value" id="payment-amount">En attente...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method Section -->
+                <div class="payment-section">
+                    <h3 class="section-title"><i class="fas fa-university"></i> Choisissez votre méthode de paiement</h3>
+                    <div class="payment-methods-container">
+                        <div class="payment-method-option" data-method="wave">
+                            <div class="method-icon">
+                                <img src="/assets/contents/uploads/logo/wave.webp" alt="Wave Money" title="Wave Money">
+                            </div>
+                            <div class="method-info">
+                                <div class="method-name">Wave</div>
+                                <div class="method-desc">Paiement mobile</div>
+                            </div>
+                            <div class="method-badge"><input type="radio" name="payment-radio"></div>
+                        </div>
+
+                        <div class="payment-method-option" data-method="orange_money">
+                            <div class="method-icon">
+                                <img src="/assets/contents/uploads/logo/OM.webp" alt="Orange Money" title="Orange Money">
+                            </div>
+                            <div class="method-info">
+                                <div class="method-name">Orange Money</div>
+                                <div class="method-desc">Paiement mobile Orange</div>
+                            </div>
+                            <div class="method-badge"><input type="radio" name="payment-radio"></div>
+                        </div>
+
+                        <div class="payment-method-option" data-method="carte">
+                            <div class="method-icon">
+                                <img src="/assets/contents/uploads/logo/CARDPAY.webp" alt="Carte bancaire" title="Carte bancaire">
+                            </div>
+                            <div class="method-info">
+                                <div class="method-name">Carte bancaire</div>
+                                <div class="method-desc">Visa, MasterCard, etc.</div>
+                            </div>
+                            <div class="method-badge"><input type="radio" name="payment-radio"></div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="payment-method" name="methode" required>
+                </div>
+
+                <input type="hidden" id="payment-reservation-id" name="reservation_id">
+
+                <!-- Security Notice -->
+                <div class="security-notice">
+                    <i class="fas fa-lock"></i> <strong>Paiement sécurisé</strong> - Vos données sont chiffrées et protégées
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="payment-form-actions">
+                    <button type="button" class="btn btn-secondary btn-lg" onclick="closePaymentModal()">Annuler</button>
+                    <button type="submit" class="btn btn-primary btn-lg btn-payment-submit">Payer maintenant</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reservation Conflict Modal -->
+    <div id="reservation-conflict-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeConflictModal()">&times;</button>
+            <div id="conflict-content"></div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notification-toast" class="notification-toast hidden">
+        <span class="notification-message"></span>
+        <button class="notification-close">&times;</button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/app.js"></script>
+</body>
+</html>

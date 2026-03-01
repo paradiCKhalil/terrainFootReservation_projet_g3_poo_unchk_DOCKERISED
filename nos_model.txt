@@ -1,0 +1,269 @@
+SCHÉMA DE MODÈLE - PROJET RÉSERVATION TERRAINS DE FOOTBALL
+============================================================
+
+Modèles Principaux
+
+1. User (Utilisateurs)
+   - Authentification (email, phone, username, password_hash)
+   - Rôles (USER, ADMIN_FULL, ADMIN_BILLETS, ADMIN_TERRAINS, ADMIN_RESERVATIONS)
+   - Profil (prénom, nom, adresse, date de naissance)
+   - Préférences (newsletters)
+   - Relations: réservations, billets, paiements, feedbacks, équipes
+
+2. Terrain (Terrains de Football)
+   - Informations: nom, capacité, prix/heure, type de surface, localisation
+   - Image et description
+   - Relations: réservations
+
+3. TerrainReservation (Réservations)
+   - Lien user + terrain avec dates (début/fin)
+   - Prix total, nombre de personnes
+   - Statuts: en_attente, confirmée, payée, annulée, expirée, non_payée
+   - Relations: user, terrain, paiement
+
+4. Match (Matchs de Stade)
+   - Équipes (team1, team2)
+   - Date, localisation, description, image
+   - Relations: billeteries
+
+5. Billeterie (Tickets pour Matchs)
+   - Types de billets (Normal, VIP, Enfant, etc.)
+   - Prix, quotas total et disponible
+   - Relations: match, billets
+
+6. Billet (Billets Individuels)
+   - Numéro de billet, QR code unique
+   - Statuts: valide, utilisé, annulé, expiré
+   - Relations: user, billeterie, paiement
+
+7. Paiement (Transactions)
+   - Montant, devise (XOF), méthode (wave, orange_money, carte)
+   - Statuts: en_attente, complète, échouée, remboursée
+   - Peut être lié à une réservation OU un billet
+   - Relations: user, reservation, billet
+
+8. Feedback (Retours Utilisateurs)
+   - Note (1-5), catégorie (terrain, service, général)
+   - Statuts: non_lu, lu, traité
+   - Relations: user
+
+9. Equipe (Équipes/Groupes)
+   - Créateur, nombre de membres, couleur maillot, logo
+   - Relations: user (créateur)
+
+10. Session (Gestion des Sessions)
+    - Token unique, IP, user agent
+    - Expires at, last activity
+
+11. PasswordResetToken (Réinitialisation)
+    - Token unique avec expiration
+    - Statut used/unused
+
+Architecture Technique
+=====================
+- ORM: SQLAlchemy
+- Base de données: MySQL/PostgreSQL
+- Indexation sur champs principaux pour performance
+- Contraintes d'unicité pour intégrité des données
+- Cascade delete pour relations parent-enfant
+
+
+SERVICES (Logique Métier)
+=========================
+
+1. AuthService (Authentification)
+   - register_user(): Enregistrement de nouvel utilisateur
+   - login_user(): Connexion utilisateur
+   - verify_token(): Vérification tokens JWT
+   - create_session(): Gestion des sessions
+   - reset_password(): Réinitialisation mot de passe
+
+2. SecurityService (Sécurité)
+   - hash_password(): Hachage bcrypt (12 itérations)
+   - verify_password(): Vérification mot de passe
+   - generate_secure_token(): Génération tokens cryptographiques
+   - encrypt_field(): Chiffrement Fernet (email, téléphone)
+   - decrypt_field(): Déchiffrement données sensibles
+   - create_access_token(): Génération JWT
+   - RateLimiter: Limitation des tentatives (brute force protection)
+
+3. PasswordValidator (Validation)
+   - validate(): Validation règles mot de passe
+   - Longueur min 8 caractères
+   - Complexité requise
+
+4. TerrainService (Gestion Terrains)
+   - get_all_terrains(): Liste terrains actifs
+   - get_terrain(): Récupération terrain spécifique
+   - create_terrain(): Création nouveau terrain
+   - update_terrain(): Modification terrain
+   - delete_terrain(): Suppression terrain
+
+5. ReservationService (Gestion Réservations)
+   - check_terrain_disponible(): Vérification disponibilité
+   - create_reservation(): Création réservation
+   - get_user_reservations(): Réservations utilisateur
+   - cancel_reservation(): Annulation réservation
+   - get_reservation_details(): Détails réservation
+   - update_reservation_status(): Maj statut
+
+6. PaymentService (Paiements)
+   - create_payment(): Création paiement
+   - confirm_payment(): Confirmation paiement
+   - get_payment(): Récupération paiement
+   - METHODES_VALIDES: ["wave", "orange_money", "carte"]
+
+7. TicketService (Billeterie)
+   - create_match(): Création match
+   - create_billeterie(): Création billets match
+   - create_ticket(): Création billet individuel
+   - generate_qr_code(): Génération QR code
+   - validate_ticket(): Validation billet
+   - get_user_tickets(): Billets utilisateur
+
+8. FeedbackService (Retours)
+   - get_all_feedbacks(): Tous feedbacks
+   - get_user_feedbacks(): Feedbacks utilisateur
+   - create_feedback(): Création feedback
+   - mark_feedback_as_read(): Marquer comme lu
+   - reply_feedback(): Répondre à feedback
+
+9. TeamService (Équipes)
+   - create_team(): Création équipe
+   - get_user_teams(): Équipes utilisateur
+   - add_member_to_team(): Ajout membre
+   - remove_member_from_team(): Supprimer membre
+   - get_team_reservations(): Réservations équipe
+
+
+MODÈLES PYDANTIC (Validation Requêtes)
+======================================
+
+AUTH:
+- RegisterRequest: Inscription (email, phone, nom, prenom, username, password, adresse, etc.)
+- LoginRequest: Connexion (email, password)
+- ChangePasswordRequest: Changement mot de passe
+- ForgotPasswordRequest: Demande réinitialisation
+- ResetPasswordRequest: Réinitialisation mot de passe
+- UpdateProfileRequest: Mise à jour profil
+- UpdateEmailRequest: Changement email
+- UpdatePhoneRequest: Changement téléphone
+
+RESERVATION:
+- ReservationRequest: Création réservation (terrain_id, date_debut, date_fin, nombre_personnes, notes)
+
+PAIEMENT:
+- PaymentRequest: Paiement (montant, methode, reservation_id, billet_id)
+
+TICKET:
+- TicketRequest: Achat billet (billeterie_id)
+- TicketValidationRequest: Validation billet
+
+FEEDBACK:
+- FeedbackRequest: Création feedback (titre, contenu, note, categorie)
+- FeedbackReplyRequest: Réponse feedback
+
+DECRYPT:
+- DecryptRequest: Déchiffrement données (encrypted_value)
+
+
+CLASSES UTILITAIRES
+====================
+
+1. Base (SQLAlchemy)
+   - Base pour tous les modèles ORM
+   - Declarative base de SQLAlchemy
+
+2. SessionLocal (SessionMaker)
+   - Factory pour créer les sessions DB
+   - Autocommit=False, autoflush=False
+   - Pool size: 10, max overflow: 20
+
+3. Engine (SQLAlchemy)
+   - Moteur de connexion DB
+   - Utilise QueuePool pour gestion des connexions
+
+4. UserRole (Enum)
+   - USER: Utilisateur standard
+   - ADMIN_FULL: Administrateur complet
+   - ADMIN_BILLETS: Admin billeterie
+   - ADMIN_TERRAINS: Admin terrains
+   - ADMIN_RESERVATIONS: Admin réservations
+
+5. Settings (Configuration)
+   - Configuration centralisée app
+   - Gestion variables environnement
+   - Paramètres sécurité, BD, email, paiements
+   - Chemins fichiers, logs
+
+6. Cryptography (Fernet)
+   - Chiffrement/Déchiffrement
+   - Clé dérivée de secret_key
+   - Utilise HMAC SHA256
+
+7. JWTError, jwt
+   - Gestion tokens JWT
+   - Création et vérification tokens
+   - Expiration automatique
+
+8. QRCode
+   - Génération QR codes billets
+   - Format PNG base64
+
+9. APIRouter (FastAPI)
+   - Router pour les routes API
+   - Utilisation dépendances FastAPI
+   - Gestion cookies sessions
+
+
+CONFIGURATION & CONSTANTS
+==========================
+
+- SECRET_KEY: Clé secrète chiffrement
+- ALGORITHM: HS256 (signature JWT)
+- ACCESS_TOKEN_EXPIRE_MINUTES: 15 minutes
+- SESSION_TIMEOUT_MINUTES: 15 minutes
+- SESSION_COOKIE_NAME: "senstade_session"
+- SESSION_COOKIE_SECURE: True (HTTPS only)
+- SESSION_COOKIE_HTTPONLY: True (JS non-accessible)
+- DATABASE_URL: MySQL/PyMySQL
+- CORS_ORIGINS: ["https://localhost:2026", "https://127.0.0.1:2026"]
+- DEVISE: "XOF" (Franc CFA)
+- UPLOADS_DIR: "App/front/assets/contents/uploads"
+- LOGS_DIR: "logs"
+
+
+PATTERNS & ARCHITECTURES
+=========================
+
+1. Service Layer Pattern
+   - Logique métier centralisée dans services
+   - Séparation concerns
+   - Réutilisabilité code
+
+2. Dependency Injection (FastAPI)
+   - Utilisation Depends() pour injections
+   - get_db() comme dépendance commune
+
+3. DTO/Request-Response Objects (Pydantic)
+   - Validation input avec modèles Pydantic
+   - Typage fort
+   - Documentations auto
+
+4. Status-Based Workflow
+   - Réservations: en_attente → confirmée → payée → complète
+   - Paiements: en_attente → complete (ou échouée)
+   - Billets: valide → utilisé (ou annulé/expiré)
+
+5. Encryption Strategy
+   - Champs sensibles: email, phone (Fernet)
+   - Mots de passe: bcrypt (jamais stocké en clair)
+   - Tokens: JWT signé avec secret_key
+
+6. Security Layers
+   - Rate limiting (prévention brute force)
+   - Hachage bcrypt 12 rounds
+   - Chiffrement Fernet
+   - JWT avec expiration
+   - Validation input stricte
+   - SQL injection prevention (ORM SQLAlchemy)
