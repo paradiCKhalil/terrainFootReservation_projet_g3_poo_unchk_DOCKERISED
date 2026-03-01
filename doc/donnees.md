@@ -57,12 +57,6 @@ Le fichier `senstade_data_complete.sql` contient:
 
 ## ⚠️ Important
 
-- Le fichier `senstade_data_complete.sql` doit être **commité dans Git** pour que le professeur ait exactement les mêmes données
-- Si vous modifiez les données, vous pouvez régénérer ce fichier avec:
-  ```bash
-  bash do_export.sh
-  ```
-
 ## 🔐 Données Sensibles
 
 Les données contiennent:
@@ -75,11 +69,11 @@ Les données contiennent:
 ## 📞 Support
 
 Pour plus d'informations sur les utilisateurs et les données de test, consultez:
-- [RAPPORT_DE-PROJET-GROUP3-RESERVATION-TERRAIN-DE-FOOTBAL.md](../RAPPORT_DE-PROJET-GROUP3-RESERVATION-TERRAIN-DE-FOOTBAL.md)
-- [INSTALLATION.md](../INSTALLATION.md)
+- [RAPPORT_DE-PROJET-GROUP3-RESERVATION-TERRAIN-DE-FOOTBAL.md](RAPPORT_DE-PROJET-GROUP3-RESERVATION-TERRAIN-DE-FOOTBAL.md)
+- [INSTALLATION.md](INSTALLATION.md)
 
 ---
 
 **Groupe 3 - SRIV Master 1**  
 UNIVERSITÉ NUMÉRIQUE CHEIKH HAMIDOU KANE  
-Date: 1er mars 2026
+Date: 18 janvier 2026

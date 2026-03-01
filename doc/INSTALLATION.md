@@ -7,7 +7,6 @@ Ce guide explique comment récupérer le projet tel qu'il a été soumis avec **
 ### ✅ Prérequis
 - Docker Desktop (https://www.docker.com/)
 - Git
-- 10 GB d'espace disque
 
 ### 📥 Installation Rapide
 
@@ -43,7 +42,14 @@ docker-compose exec -T mysql mysql -uroot -psenstade_root_2026 senstade_db < Dat
 
 ### 📝 Comptes de Test
 
-Les comptes et données d'exemple sont définis dans `Database/data_exemple.sql`.
+Pour se connecter et tester l'application, consultez le fichier **[COMPTES_DE_TEST.md](COMPTES_DE_TEST.md)**
+
+Ce fichier contient:
+- ✅ 6 comptes admin avec différents rôles
+- ✅ Plusieurs comptes utilisateurs simples
+- ✅ Mots de passe de test
+- ✅ Scénarios de test recommandés
+- ✅ Permissions et accès par rôle
 
 ### 🛑 Arrêter le projet
 ```bash
@@ -68,7 +74,7 @@ docker-compose up
 ```
 
 **Images non chargées :**
-Les images de terrain et QR codes sont inclus dans le dépôt Git.
+Les images de terrain et QR codes sont inclus
 
 ---
 
